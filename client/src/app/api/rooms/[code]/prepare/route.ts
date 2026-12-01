@@ -1,3 +1,4 @@
+import { errorMessage } from "@/lib/server/route-errors";
 import { authenticateRequest } from "@/lib/server/supabase-admin";
 import {
   prepareGameTracks,
@@ -8,15 +9,7 @@ export const runtime = "nodejs";
 export const maxDuration = 45;
 
 function safeError(error: unknown) {
-  const raw =
-    error instanceof Error
-      ? error.message
-      : typeof error === "object" &&
-          error !== null &&
-          "message" in error &&
-          typeof error.message === "string"
-        ? error.message
-        : String(error);
+  const raw = errorMessage(error);
   if (raw.includes("AUTH_REQUIRED")) return [401, "AUTH_REQUIRED"] as const;
   if (raw.includes("NOT_IN_ROOM")) return [403, "NOT_IN_ROOM"] as const;
   if (raw.includes("HOST_ONLY")) return [403, "HOST_ONLY"] as const;

@@ -38,6 +38,18 @@ Suno song or playlist page is required for reveal attribution. Duplicate audio
 is reused instead of registered twice. Random Explore scraping and
 YouTube/Spotify downloads are not supported.
 
+## Source playlists
+
+Owned Suno exports are organized in these public playlists. Use the playlist
+page as `--source-url` when a track has no individual song page.
+
+| Playlist           | URL                                                              |
+| ------------------ | ---------------------------------------------------------------- |
+| Jazz               | <https://suno.com/playlist/b8fce7ac-3051-46a7-a892-4459fd0388c2> |
+| Rock               | <https://suno.com/playlist/784e642e-55f7-4861-843b-e6e01fd0d280> |
+| KPOP               | <https://suno.com/playlist/20f59753-a3e1-47f9-88c3-ed31bf21e5cf> |
+| Random (all songs) | <https://suno.com/playlist/94399f8d-e1e7-4016-b250-d0eebcbce506> |
+
 ## Runtime preparation
 
 Each round is claimed through a 45-second database lease. Jamendo preparation

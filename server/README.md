@@ -9,7 +9,7 @@ track import operations live under `scripts/`.
 Install a Docker-compatible container runtime, then run:
 
 ```sh
-npm install
+npm ci
 npm run db:start
 ```
 

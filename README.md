@@ -24,7 +24,9 @@ every round resolves from authoritative server time and scoring.
 - [Verification](#verification)
 - [Database operations](#database-operations)
 - [Deployment](#deployment)
+- [Security](#security)
 - [Known limitations](#known-limitations)
+- [License](#license)
 
 ## Try it
 
@@ -84,18 +86,20 @@ Vitest, Playwright, and Vercel.
 
 ## Local development
 
-Requirements: Node.js 22 or newer and npm 10 or newer. A Docker-compatible
-container runtime is needed only for the optional local Supabase stack.
+Requirements: Node.js 22 or newer (see `.nvmrc`) and npm 10 or newer. A
+Docker-compatible container runtime is needed only for the optional local
+Supabase stack.
 
 ```sh
 git clone https://github.com/Avivmorad/Banger_or_Bot.git
-cd Banger_or_Bot
-cp .env.example client/.env.local
-cd client
+cd Banger_or_Bot/client
 npm ci
+npm run setup
 ```
 
-Set these values in `client/.env.local`:
+`npm run setup` asks for each value below and writes the gitignored
+`client/.env.local`. To configure by hand instead, copy `.env.example` to
+`client/.env.local` and set these values:
 
 ```dotenv
 NEXT_PUBLIC_SUPABASE_URL=https://YOUR_PROJECT_REF.supabase.co
@@ -132,6 +136,7 @@ The local site is available at http://localhost:3000.
 ├── client/                  # Next.js application and automated tests
 │   ├── e2e/                 # Playwright multiplayer flows
 │   ├── public/audio/        # Local demo fixtures
+│   ├── scripts/             # Interactive setup and demo-audio generation
 │   ├── src/                 # App Router pages, UI, hooks, and game clients
 │   └── tests/               # Vitest unit and integration suites
 └── server/
@@ -220,6 +225,23 @@ applications.
 For track ingestion and administrator operations, see [`server/TRACKS.md`](server/TRACKS.md).
 For local database details, see [`server/README.md`](server/README.md).
 
+## Security
+
+- The browser holds only the publishable key; the service-role key and Jamendo
+  client ID are read only by server route handlers.
+- Authoritative tables are closed to clients by Row Level Security and revoked
+  grants. Players act through narrow `SECURITY DEFINER` RPCs with a fixed
+  `search_path` and per-user rate limits.
+- Server routes verify the Supabase access token and room membership before
+  returning short-lived signed audio URLs. Public errors are reduced to stable
+  codes so database details are not leaked.
+- Remote audio downloads accept HTTPS only, block private and loopback hosts,
+  re-validate each redirect, and cap file size.
+- Every route sends clickjacking, MIME-sniffing, referrer, and permissions
+  headers.
+
+Report vulnerabilities privately as described in [`SECURITY.md`](SECURITY.md).
+
 ## Known limitations
 
 - The six original project tracks are local/test fixtures and are not selected
@@ -229,3 +251,9 @@ For local database details, see [`server/README.md`](server/README.md).
 - Anonymous Auth is convenient for a party game but should be paired with
   Supabase rate limits and CAPTCHA before operating at untrusted public scale.
 - Automatic expired-room cleanup requires an external trusted schedule.
+
+## License
+
+No open-source license has been chosen yet, so the source code is shared for
+viewing only and all rights are reserved by the author. The six demo tracks in
+`client/public/audio/` are original project assets released under CC0-1.0.
