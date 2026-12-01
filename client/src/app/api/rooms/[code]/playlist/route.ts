@@ -2,6 +2,7 @@ import {
   authenticateRequest,
   getSupabaseAdminClient,
 } from "@/lib/server/supabase-admin";
+import { audioAccessErrorResponse } from "@/lib/server/route-errors";
 
 export const runtime = "nodejs";
 
@@ -46,34 +47,6 @@ export async function GET(
     );
     return Response.json({ tracks });
   } catch (error) {
-    const raw =
-      error instanceof Error
-        ? error.message
-        : typeof error === "object" &&
-            error !== null &&
-            "message" in error &&
-            typeof error.message === "string"
-          ? error.message
-          : String(error);
-    const status = raw.includes("AUTH_REQUIRED")
-      ? 401
-      : raw.includes("NOT_IN_ROOM")
-        ? 403
-        : raw.includes("ROOM_NOT_FOUND")
-          ? 404
-          : raw.includes("AUDIO_NOT_READY")
-            ? 409
-            : 500;
-    const code =
-      status === 401
-        ? "AUTH_REQUIRED"
-        : status === 403
-          ? "NOT_IN_ROOM"
-          : status === 404
-            ? "ROOM_NOT_FOUND"
-            : status === 409
-              ? "AUDIO_NOT_READY"
-              : "AUDIO_ACCESS_FAILED";
-    return Response.json({ error_code: code }, { status });
+    return audioAccessErrorResponse(error);
   }
 }
